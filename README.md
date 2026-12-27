@@ -1,5 +1,5 @@
 # 腓利門信仰閱讀地圖
 
-168 項書目、171 張原書封。四個閱讀入口與可切換的象限圖。搜尋書名、作者、系列或書號。X 經文解說比重、Y 信仰背景門檻；為相對編輯試評。靈糧分享17項為日常讀經輔助，及《刀出鞘》已各自調入讀經入門，分數與位置同步。
+169 項書目、172 張原書封。四個閱讀入口與書架，搜尋書名、作者、系列或書號。橫軸經文解說比重、縱軸閱讀需要的信仰背景；均為相對試評。慕道・生活入門包含福音小書三冊，信仰生活加入12001《基督徒的信仰生活指南》。桌機可適合全圖或調整大小，手機自適應。
 
-Static site, no backend or data collection.
+Display title corrections: book-display-titles.json; editorial placement: book-placement-overrides.json; additional product: book-12001.json. Static site, no backend or data collection.
