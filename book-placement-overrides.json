@@ -9,7 +9,11 @@
     "anchor_y": 5755,
     "scripture_level": 3,
     "background_level": 1,
-    "score_note": "編輯覆核：官網明定福音小書供慕道朋友及初信者閱讀；四個信仰基本問題為主，雖大量引用與淺釋經文，目的是引導初次接觸福音而非進階查經。原正文試評X62/Y28，依閱讀用途校準為X43/Y14。"
+    "score_note": "編輯覆核：官網明定福音小書供慕道朋友及初信者閱讀；四個信仰基本問題為主，雖大量引用與淺釋經文，目的是引導初次接觸福音而非進階查經。原正文試評X62/Y28，依閱讀用途校準為X43/Y14。",
+    "product_url": "https://www.pbooks.com.tw/products/c023",
+    "search_aliases": [
+      "信主前四件事"
+    ]
   },
   "C024": {
     "x": 26,
@@ -28,7 +32,8 @@
       "我受聖靈體驗談",
       "我得聖靈的體驗",
       "C024O"
-    ]
+    ],
+    "product_url": "https://www.pbooks.com.tw/products/c024"
   },
   "C025": {
     "x": 37,
@@ -40,6 +45,7 @@
     "anchor_y": 5867,
     "scripture_level": 2,
     "background_level": 1,
-    "score_note": "編輯覆核：福音小書沿耶穌生平介紹救主身分，以及信仰中聖經故事的意義；面向初次認識耶穌與慕道者，原正文試評X47/Y23，依用途校準為X37/Y12。"
+    "score_note": "編輯覆核：福音小書沿耶穌生平介紹救主身分，以及信仰中聖經故事的意義；面向初次認識耶穌與慕道者，原正文試評X47/Y23，依用途校準為X37/Y12。",
+    "product_url": "https://www.pbooks.com.tw/products/c025"
   }
 }
