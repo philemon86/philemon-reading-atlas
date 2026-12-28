@@ -1652,13 +1652,8 @@
       scores.append(score);
       animate(fill, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 350, reveal + 20);
     }
-    const more = make("details", "note");
-    more.append(
-      make("summary", "", "閱讀定位"),
-      make("p", "", b.score_status + (b.score_note ? "｜" + b.score_note : "")),
-    );
     const description = make("div", "description");
-    description.append(title, author, intro, scores, more);
+    description.append(title, author, intro, scores);
     main.replaceChildren(hero, description);
     const nearby = $("nearby");
     nearby.replaceChildren();
