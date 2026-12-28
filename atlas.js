@@ -1422,14 +1422,13 @@
 
   /* The existing full shelf remains available, including combined editions. */
   const ages = [
-    ["4–7 歲", "親子共讀・故事與禱告", ["C286","C243","C011"]],
-    ["8–12 歲", "自己讀故事・認識信仰", ["C011","C253","C243","C286"]],
-    ["13–18 歲", "青春・人際與自我認識", ["C221","C288","C269","C297","C025"]],
-    ["19–29 歲", "生活選擇・關係與信仰", ["C221","C288","C002","C297","C300","C136","C024"]],
-    ["30–39 歲", "婚姻・教養與生活平衡", ["C266","C182","C277","C002","C300","C136","C288"]],
-    ["40–49 歲", "家庭對話・陪伴與讀經", ["C203","C002","C277","C266","C182","C169","C224","C136"]],
-    ["50–59 歲", "生命故事・關懷與查經", ["C293","C157","C002","C276","C169","C006","C005","C300"]],
-    ["60 歲以上", "見證・盼望與信仰傳承", ["C293","C157","C296","C280","C276","C277","C006","C136"]]
+    ["4–7 歲", "親子共讀，學著開口禱告", ["C286","C243"]],
+    ["8–12 歲", "從故事想一想對錯與救恩", ["C011","C253"]],
+    ["13–18 歲", "面對成績、人際和情緒起伏", ["C221","C187","C297"]],
+    ["19–29 歲", "初入職場，適應生活的轉變", ["C298","C217","C269"]],
+    ["30–39 歲", "夫妻磨合，兼顧工作與育兒", ["C266","C264","C182"]],
+    ["40–49 歲", "孩子長大了，怎麼談心、怎麼放手？", ["C203","C153","C288"]],
+    ["50 歲以上", "回看人生轉折，陪伴親友，傳承信仰", ["C293","C002","C296"]]
   ];
   let age = null;
   const ageControls = [];
@@ -1482,11 +1481,15 @@
     for (const f of all(".filter"))
       f.setAttribute("aria-pressed", String(f.dataset.filter === state.filter));
     for (const control of ageControls) control.value = age ? String(ages.indexOf(age)) : "";
+    $("shelf").classList.toggle("agePicks", !!age);
     document.querySelector(".ageHint").textContent = age ? age[1] : "";
     let count = 0;
     for (const v of books) {
       const card = shelfCards[v.id];
       card.hidden = (age && !age[2].includes(v.code)) || !v.match || (!!state.filter && v.q !== state.filter);
+      if (!card.hidden && age && !card.querySelector(".ageQuestion")) {
+        card.append(make("span", "ageQuestion", v.b.question));
+      }
       if (!card.hidden) {
         if (count < 18)
           animate(
