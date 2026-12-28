@@ -839,7 +839,7 @@
     info.append(measures);
     const wasHidden = peek.hidden;
     peek.replaceChildren(covers(b), info);
-    peek.className = "paper " + v.q.toLowerCase();
+    peek.className = "panel " + v.q.toLowerCase();
     peek.hidden = false;
     const fieldRect = field.getBoundingClientRect(),
       r = v.el.getBoundingClientRect();
@@ -1127,7 +1127,7 @@
     field.classList.add("scrubbing");
     const peek = $("peek");
     peek.hidden = false;
-    peek.className = "paper loupe " + v.q.toLowerCase();
+    peek.className = "panel loupe " + v.q.toLowerCase();
     peek.replaceChildren(covers(v.b), bookInfo(v, "", true));
     const w = peek.offsetWidth,
       h = peek.offsetHeight;

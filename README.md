@@ -29,13 +29,13 @@
 
 ### 首頁載入與更新
 
-首頁內含壓縮版的樣式和互動程式，先讓讀者操作地圖。兩個可快取的檔案 `map-lead.js` 和 `map-shelf.js` 分別提供八張主要書封與其餘 164 張透明 WebP 縮圖。原始書封保留在 `covers/`，開啟書籍詳情時會先解碼原圖，再於同一位置換上。書架與搜尋只在接近可見範圍時按顯示尺寸補圖。
+首頁內含壓縮樣式和站徽，並優先載入可獨立快取的互動程式 `atlas-ui.js`。兩個可快取的檔案 `map-lead.js` 和 `map-shelf.js` 分別提供八張主要書封與其餘 164 張透明 WebP 縮圖。原始書封保留在 `covers/`，開啟書籍詳情時會先解碼原圖，再於同一位置換上。書架與搜尋只在接近可見範圍時按顯示尺寸補圖。
 
-修改 `atlas.css`、`atlas.js`、書目或書封後，請在專案根目錄重新產生首頁與縮圖。調整各象限的主書時，也要同步更新產生程式的 `lead` 和 `medium` 對照。以 Node.js 24 執行以下指令。
+修改 `atlas.css`、`atlas.js`、`mark.svg`、書目或書封後，請在專案根目錄重新產生首頁與縮圖。調整各象限的主書時，也要同步更新產生程式的 `lead` 和 `medium` 對照。以 Node.js 24 執行以下指令。
 
 ```sh
 npm install --prefix scripts --no-save --package-lock=false sharp@0.35.6 esbuild@0.25.12
 node scripts/map-thumbnails.cjs
 ```
 
-程式會檢查來源尺寸與透明通道、更新縮圖版本，並從兩個原始碼檔更新 `index.html` 內的 `atlas-style` 和 `atlas-app`。提交時請連同產生的檔案一併提交。
+程式會檢查來源尺寸與透明通道、更新縮圖版本，並從原始碼更新 `index.html` 內的 `atlas-style`、站徽及外部的 `atlas-ui.js`。提交時請連同產生的檔案一併提交。

@@ -57,14 +57,20 @@ async function build() {
     console.log(filename, Object.keys(entries).length, script.length, "bytes", signature);
   }
 
-  // Keep authored source readable. The statically hosted document carries the
-  // UI with it, so the map can respond before either WebP pack finishes.
-  for (const [tag, id, loader] of [
-    ["style", "atlas-style", "css"],
-    ["script", "atlas-app", "js"],
+  // Keep the tiny logo and the style in the document. The UI script gets
+  // its own stable URL so revisits do not download the same code again.
+  const logo = "data:image/svg+xml;base64," + Buffer.from(read("mark.svg")).toString("base64");
+  for (const [tag, attr] of [
+    ["link", "href"],
+    ["img", "src"],
   ]) {
-    const re = new RegExp("<" + tag + ' id="' + id + '">[\\s\\S]*?</' + tag + ">");
-    if (!re.test(updated)) throw Error("Missing " + id);
+    const marker = new RegExp(
+      "(<" + tag + " [^>]*" + attr + '=")(?:mark\\.svg|data:image/svg\\+xml;base64,[^"]+)(")',
+    );
+    if (!marker.test(updated)) throw Error("Missing logo in " + tag);
+    updated = updated.replace(marker, (_, start, end) => start + logo + end);
+  }
+  for (const loader of ["css", "js"]) {
     const compiled = await esbuild.transform(read("atlas." + loader), {
       loader,
       minify: true,
@@ -74,8 +80,18 @@ async function build() {
     });
     if (compiled.warnings.length) throw Error(compiled.warnings.map((v) => v.text).join("\n"));
     const code = compiled.code.trim();
-    if (code.toLowerCase().includes("</" + tag)) throw Error("Unsafe closing tag in " + id);
-    updated = updated.replace(re, () => "<" + tag + ' id="' + id + '">' + code + "</" + tag + ">");
+    if (loader === "css") {
+      const marker = /<style id="atlas-style">[\s\S]*?<\/style>/;
+      if (!marker.test(updated) || code.toLowerCase().includes("</style"))
+        throw Error("Invalid stylesheet");
+      updated = updated.replace(marker, () => '<style id="atlas-style">' + code + "</style>");
+    } else {
+      const marker = /atlas-ui\.js(?:\?v=[a-f0-9]+)?/;
+      if (!marker.test(updated)) throw Error("Missing application script");
+      const script = "// Generated from atlas.js by scripts/map-thumbnails.cjs\n" + code + "\n";
+      fs.writeFileSync(path.join(root, "atlas-ui.js"), script);
+      updated = updated.replace(marker, "atlas-ui.js?v=" + digest(script));
+    }
   }
   if (updated !== html) fs.writeFileSync(path.join(root, "index.html"), updated);
 }

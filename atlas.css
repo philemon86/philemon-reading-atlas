@@ -1,19 +1,19 @@
-/* The field and the controls share one warm paper surface. */
+/* Flat, low-chroma fields keep the original covers in the foreground. */
 :root {
-  --paper: #faf7ef;
-  --card: #fffdf8;
-  --ink: #362d23;
-  --soft: #776c5e;
-  --brass: #b17934;
-  --line: #53422930;
-  --hair: #53422920;
+  --surface: #fcfdfe;
+  --card: #ffffff;
+  --ink: #1e2631;
+  --soft: #566271;
+  --accent: #345777;
+  --line: #25394e30;
+  --hair: #25394e20;
   --serif: "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "Songti SC", "PMingLiU", serif;
   --sans: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
   --curve: cubic-bezier(0.22, 0.72, 0.16, 1);
   --side: clamp(22px, 2.35vw, 52px);
   --head: clamp(62px, 8.5dvh, 82px);
   --foot: clamp(46px, 6.4dvh, 62px);
-  --lift: 0 18px 52px #5b40251a, 0 3px 10px #5b402511;
+  --lift: 0 18px 52px #14283a17, 0 3px 10px #14283a0f;
   color-scheme: only light;
 }
 *,
@@ -26,7 +26,7 @@
   display: none !important;
 }
 html {
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   font: 15px/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -75,7 +75,7 @@ button:disabled {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #9e682a;
+  outline: 2px solid #2d608f;
   outline-offset: 3px;
 }
 a {
@@ -115,22 +115,22 @@ h3,
   font-weight: 700;
 }
 .tl {
-  --color: #994632;
-  --tint: #b86b4b;
+  --color: #7b4652;
+  --field: #f6f2f3;
 }
 .tr {
-  --color: #1d4264;
-  --tint: #456888;
+  --color: #345673;
+  --field: #eff4f8;
 }
 .bl {
-  --color: #996123;
-  --tint: #dda231;
+  --color: #61537a;
+  --field: #f3f2f7;
 }
 .br {
-  --color: #396351;
-  --tint: #639474;
+  --color: #365f50;
+  --field: #eff4f1;
 }
-.paper {
+.panel {
   background: var(--card);
   border: 1px solid var(--hair);
   box-shadow: var(--lift);
@@ -204,7 +204,7 @@ h1 {
 .action[aria-expanded="true"],
 .action:hover,
 .magnify button:not(:disabled):hover {
-  color: #996123;
+  color: var(--accent);
 }
 .action::after {
   content: "";
@@ -246,7 +246,6 @@ main {
   touch-action: pinch-zoom;
 }
 .region,
-.grain,
 #markers,
 #axes,
 #projection,
@@ -256,11 +255,11 @@ main {
   pointer-events: none;
 }
 .region {
-  background: color-mix(in srgb, var(--tint) 7%, transparent);
+  background: var(--field);
   transition: background 0.36s ease;
 }
 .region.active {
-  background: color-mix(in srgb, var(--tint) 9%, transparent);
+  background: color-mix(in srgb, var(--color) 3%, var(--field));
 }
 .region.tl {
   right: calc(100% - var(--x));
@@ -278,13 +277,9 @@ main {
   left: var(--x);
   top: var(--y);
 }
-.grain {
-  opacity: 0.043;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.85' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
-}
 #axes {
-  color: #6a5a48;
-  --axis: #7e6c5280;
+  color: #455565;
+  --axis: #60728680;
   --stop: 104px;
   --end: 38px;
 }
@@ -323,7 +318,7 @@ main {
   top: var(--y);
 }
 .rail i {
-  background: #957d5c6b;
+  background: #60728675;
   width: 1px;
   height: 7px;
   top: -3px;
@@ -397,13 +392,11 @@ main {
   height: 40px;
   display: grid;
   place-items: center;
-  border: 1.25px solid #b57828;
+  border: 1px solid #6a7a8f;
   border-radius: 50%;
-  background: #fffdf6;
-  color: #a66923;
-  box-shadow:
-    0 3px 11px #6f431323,
-    0 0 0 4px #bc7a2a15;
+  background: var(--card);
+  color: #314457;
+  box-shadow: 0 2px 6px #1c30421a;
   transition:
     transform 0.21s var(--curve),
     background 0.17s,
@@ -426,7 +419,7 @@ main {
   cursor: grabbing;
 }
 .dragging #origin span {
-  background: #ad722c;
+  background: #314457;
   color: white;
   transform: scale(1.08);
 }
@@ -546,10 +539,10 @@ img[data-cover]:not([src]) {
   height: 100%;
   max-width: 100%;
   object-fit: contain;
-  filter: drop-shadow(1px 2px 1.5px #34210f20) drop-shadow(0 1px 0.5px #32210e1f);
+  filter: drop-shadow(1px 2px 1.5px #15253620) drop-shadow(0 1px 0.5px #1525361c);
 }
 .pin.big img {
-  filter: drop-shadow(2px 6px 5px #34210f30) drop-shadow(0 1.5px 1px #34210f24);
+  filter: drop-shadow(2px 6px 5px #15253629) drop-shadow(0 1.5px 1px #15253620);
 }
 .pin.selected {
   z-index: 3;
@@ -558,7 +551,7 @@ img[data-cover]:not([src]) {
   transform: translateY(-4px) scale(1.13);
 }
 .pin.selected img {
-  filter: drop-shadow(2px 8px 5px #34210f35) drop-shadow(0 2px 1px #34210f25);
+  filter: drop-shadow(2px 8px 5px #15253630) drop-shadow(0 2px 1px #15253621);
 }
 .pin.quiet {
   opacity: 0.37;
@@ -665,7 +658,7 @@ img[data-cover]:not([src]) {
   max-height: 100%;
   min-width: 0;
   object-fit: contain;
-  filter: drop-shadow(1px 3px 2.5px #432b1529) drop-shadow(0 1px 1px #432b1514);
+  filter: drop-shadow(1px 3px 2.5px #15253625) drop-shadow(0 1px 1px #15253613);
 }
 /* Reserve the same box for the preview, the decoded original and the flight. */
 @supports (width: 1cqh) {
@@ -793,7 +786,7 @@ img[data-cover]:not([src]) {
   display: none;
 }
 #guide.on {
-  color: #906125;
+  color: var(--accent);
 }
 #guideList,
 #resultPane {
@@ -853,13 +846,13 @@ img[data-cover]:not([src]) {
   color: var(--color);
 }
 .choice.current {
-  background: color-mix(in srgb, var(--tint) 8%, transparent);
+  background: var(--field);
 }
 .searchLine {
   width: clamp(270px, 26vw, 390px);
   gap: 10px;
   position: relative;
-  border-bottom: 1px solid #907d5e90;
+  border-bottom: 1px solid #63768a91;
   min-height: 40px;
 }
 .searchLine input {
@@ -875,7 +868,7 @@ img[data-cover]:not([src]) {
   display: none;
 }
 .searchLine:focus-within {
-  border-color: var(--brass);
+  border-color: var(--accent);
 }
 #clearSearch,
 #cancelSearch {
@@ -934,7 +927,7 @@ img[data-cover]:not([src]) {
   height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #cabcab transparent;
+  scrollbar-color: #c3cbd5 transparent;
   padding: 0 var(--side) 44px;
 }
 .shelfTop {
@@ -945,7 +938,7 @@ img[data-cover]:not([src]) {
   align-items: center;
   justify-content: space-between;
   padding: 6px 0;
-  background: var(--paper);
+  background: var(--surface);
   border-block: 1px solid var(--line);
   margin-bottom: 26px;
   gap: 10px;
@@ -1020,7 +1013,7 @@ dialog {
   max-width: none;
 }
 dialog::backdrop {
-  background: rgba(45, 35, 22, 0.24);
+  background: rgba(21, 34, 49, 0.22);
   backdrop-filter: blur(2.5px);
   animation: veil 0.24s var(--curve);
 }
@@ -1044,7 +1037,7 @@ dialog.out::backdrop {
 }
 .close:hover,
 #backBook:hover {
-  color: var(--brass);
+  color: var(--accent);
 }
 #help {
   width: min(426px, 92vw);
@@ -1068,7 +1061,7 @@ dialog.out::backdrop {
   margin-bottom: 15px;
 }
 #help a {
-  color: #795024;
+  color: var(--accent);
   display: inline-flex;
   align-items: center;
   font-size: 14px;
@@ -1092,7 +1085,7 @@ dialog.out::backdrop {
   margin: 0;
   overflow: visible;
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
-  box-shadow: -8px 0 46px #34220c1a;
+  box-shadow: -8px 0 46px #15253619;
 }
 #detail[open] {
   display: flex;
@@ -1134,7 +1127,7 @@ dialog.out::backdrop {
 }
 .hero img,
 .flight {
-  filter: drop-shadow(3px 9px 8px #3728172b) drop-shadow(1px 2px 1.5px #3728171f);
+  filter: drop-shadow(3px 9px 8px #15253629) drop-shadow(1px 2px 1.5px #1525361c);
 }
 .flight {
   position: absolute;
