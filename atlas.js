@@ -71,21 +71,161 @@
     if (!el || motion.matches || !el.animate) return null;
     return el.animate(frames, { duration, delay, easing, fill: "backwards" });
   }
-  function photo(code, alt = "", lazy = false) {
+  // Keep the map geometry independent of image loading. The two cached
+  // scripts contain real, alpha-preserving WebP thumbnails, not original files.
+  const previews = new Map(),
+    originals = new Map(),
+    readyOriginals = new Set(),
+    fallback = new Set();
+  const waves = [];
+  const coverURL = (code) => "covers/" + code + ".webp";
+  const dpr = () => Math.min(devicePixelRatio || 1, 3);
+  function showPreview(img) {
+    const code = img.dataset.cover;
+    if (img.hasAttribute("src")) return;
+    const preview = previews.get(code);
+    if (readyOriginals.has(code) || fallback.has(code)) img.src = coverURL(code);
+    else if (preview) img.src = preview.src;
+  }
+  function requestOriginal(img, hero = false) {
+    const code = img.dataset.cover;
+    const src = coverURL(code);
+    if (img.getAttribute("src") === src) return;
+    if (readyOriginals.has(code)) {
+      img.src = src;
+      return;
+    }
+    let pending = originals.get(code);
+    if (!pending) {
+      const full = new Image();
+      full.decoding = "async";
+      full.fetchPriority = hero ? "high" : "low";
+      full.src = src;
+      const done = full
+        .decode()
+        .then(
+          () => {
+            readyOriginals.add(code);
+            return true;
+          },
+          () => false,
+        )
+        .finally(() => originals.delete(code));
+      pending = { full, done };
+      originals.set(code, pending);
+    } else if (hero) pending.full.fetchPriority = "high";
+    // Preserve the current pixels until the replacement is decoded. A stale
+    // response never changes the next title after a swipe or a search.
+    pending.done.then((ok) => {
+      if (ok && img.isConnected && img.dataset.cover === code) img.src = src;
+    });
+  }
+  function refine(img) {
+    if (!img.isConnected || !img.clientWidth) return;
+    const preview = previews.get(img.dataset.cover);
+    if (!preview || img.clientWidth * dpr() > preview.width * 1.08) requestOriginal(img);
+  }
+  function watchVisible() {
+    if (!("IntersectionObserver" in window)) return null;
+    return new IntersectionObserver(
+      (entries, observer) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            const r = entry.target.getBoundingClientRect();
+            if (r.bottom > -65 && r.top < innerHeight + 65) refine(entry.target);
+            else if (entry.target.isConnected) observer.observe(entry.target);
+          }, 110);
+        }
+      },
+      { rootMargin: "60px 0px" },
+    );
+  }
+  const shelfWatch = watchVisible(),
+    resultWatch = watchVisible();
+  function photo(code, alt = "") {
     const img = make("img");
+    img.dataset.cover = code;
     img.alt = alt;
     [img.width, img.height] = coverSizes[code];
+    img.style.aspectRatio = coverSizes[code].join("/");
     img.decoding = "async";
-    if (lazy) img.loading = "lazy";
     img.draggable = false;
-    img.src = "covers/" + code + ".webp";
+    showPreview(img);
     return img;
   }
-  function covers(b, cls = "covers", lazy = false) {
+  function covers(b, cls = "covers", watcher = null) {
     const group = make("span", cls);
-    for (const c of b.codes)
-      group.append(photo(c, cls.includes("hero") ? b.title + " 書封 " + c : "", lazy));
+    const hero = cls.includes("hero");
+    for (const c of b.codes) {
+      const img = photo(c, hero ? b.title + " 書封 " + c : "");
+      img.style.setProperty("--ratio", coverSizes[c][0] / coverSizes[c][1]);
+      group.append(img);
+      if (hero) requestOriginal(img, true);
+      else if (watcher) watcher.observe(img);
+      else setTimeout(() => refine(img), 130);
+    }
     return group;
+  }
+  function loadThumbnails(id, key, first) {
+    const link = $(id);
+    const script = make("script");
+    script.fetchPriority = first ? "auto" : "low";
+    script.src = link.href;
+    const done = () => {
+      const batch = window[key] || {};
+      for (const [code, [width, encoded]] of Object.entries(batch)) {
+        previews.set(code, { width, src: "data:image/webp;base64," + encoded });
+      }
+      delete window[key];
+      for (const img of document.querySelectorAll("img[data-cover]:not([src])")) showPreview(img);
+      // Very large high-density displays may need the originals of just the
+      // prominent covers. Use the planned width, without forcing a layout.
+      if (layout && state.mode === "map" && !state.term && !state.mood && !drag) {
+        for (const v of books) {
+          const spot = layout.plan[v.id],
+            thumb = previews.get(v.code);
+          if (spot.big && batch[v.code] && spot.w * dpr() > thumb.width * 1.1)
+            requestOriginal(v.el.querySelector("img"));
+        }
+      }
+      for (const wave of waves) {
+        if (wave.first !== first) continue;
+        // If the optimised asset is unavailable, the original is still valid.
+        for (const img of wave.el.querySelectorAll("img:not([src])")) {
+          fallback.add(img.dataset.cover);
+          img.src = coverURL(img.dataset.cover);
+        }
+        if (!motion.matches && state.mode === "map" && !state.term && !state.preview && !drag) {
+          animate(
+            wave.el,
+            [
+              { opacity: 0.12, transform: "scale(" + (first ? 0.915 : 0.955) + ")" },
+              { opacity: 1, transform: "none" },
+            ],
+            first ? 385 : 315,
+            wave.delay,
+          );
+        }
+      }
+      script.remove();
+    };
+    script.onload = script.onerror = done;
+    document.head.append(script);
+  }
+  let zoomTimer;
+  function refineMap(geo) {
+    clearTimeout(zoomTimer);
+    if (!state.term && !state.mood && state.x === 0.5 && state.y === 0.5 && state.zoom <= 1) return;
+    if (state.term && matches.length > 12) return;
+    zoomTimer = setTimeout(() => {
+      if (state.mode !== "map" || drag) return;
+      for (const v of books) {
+        if (!geo.plan[v.id].big || !selectable(v) || (state.focus && state.focus !== v.q)) continue;
+        for (const img of v.el.querySelectorAll("img")) refine(img);
+      }
+    }, 290);
   }
   const normalize = (v) =>
     String(v ?? "")
@@ -131,6 +271,12 @@
     el.addEventListener("click", () => focusZone(q));
     $("corners").append(el);
     z.button = el;
+    for (const first of [true, false]) {
+      const layer = make("div", "cover-wave");
+      $("markers").append(layer);
+      z[first ? "leads" : "rest"] = layer;
+      waves.push({ el: layer, first, delay: order.indexOf(q) * 24 });
+    }
   }
   for (const v of books) {
     const el = btn("pin", v.b.title);
@@ -140,7 +286,6 @@
     const cover = make("span");
     for (const [i, c] of v.b.codes.entries()) {
       const img = photo(c);
-      if (v.lead >= 0 && v.lead < 4) img.fetchPriority = "high";
       if (v.b.codes.length > 1) {
         // Bound all volumes of a set inside one clickable marker.
         img.style.left = (100 * i * 0.24) / v.ratio + "%";
@@ -149,7 +294,7 @@
       cover.append(img);
     }
     el.append(cover);
-    $("markers").append(el);
+    zones[v.q][v.lead >= 0 && v.lead < 2 ? "leads" : "rest"].append(el);
     v.el = el;
   }
   for (const rail of all(".rail")) {
@@ -263,7 +408,6 @@
     const reserve = (x, y, w, h) => {
       occupied.push({ left: x, top: y, right: x + w, bottom: y + h });
     };
-    z.button.classList.toggle("condensed", condense(q, width));
     const titleW = z.button.offsetWidth + 5,
       titleH = z.button.offsetHeight + 2;
     reserve(right(q) ? width - titleW : 0, lower(q) ? height - titleH : 0, titleW, titleH);
@@ -455,8 +599,11 @@
         on = state.focus === q;
       z.button.setAttribute("aria-pressed", String(on));
       z.region.classList.toggle("active", on);
-      pack(q, box(q, to.w, to.h, to.x, to.y), to.plan);
+      z.button.classList.toggle("condensed", condense(q, right(q) ? to.w - to.x : to.x));
     }
+    // Finish class changes before measuring the four label rectangles.
+    for (const q of Object.keys(zones)) pack(q, box(q, to.w, to.h, to.x, to.y), to.plan);
+    refineMap(to);
     const from = layout;
     const init = from === null;
     if (!books.some((v) => v.el.tabIndex === 0 && selectable(v))) {
@@ -477,24 +624,6 @@
     if (instant || motion.matches || init) {
       paint(to);
       project(state.hover || state.preview);
-      if (init && !motion.matches)
-        for (const v of books) {
-          const p = to.plan[v.id];
-          const gap = Math.hypot((p.x - to.x) / to.w, (p.y - to.y) / to.h);
-          animate(
-            v.el.firstChild,
-            [
-              {
-                opacity: 0,
-                transform:
-                  "translate(" + (to.x - p.x) * 0.085 + "px," + (to.y - p.y) * 0.085 + "px) scale(.8)",
-              },
-              { opacity: 1, transform: "none" },
-            ],
-            430,
-            gap * 275,
-          );
-        }
       return;
     }
     const start = performance.now();
@@ -1074,6 +1203,7 @@
     closeSearch(false);
     endHover();
     el.hidden = false;
+    el.querySelectorAll("img").forEach(refine);
     $("guide").setAttribute("aria-expanded", "true");
     animate(
       el,
@@ -1126,6 +1256,7 @@
     resultIndex = -1;
     search.removeAttribute("aria-activedescendant");
     const out = $("results");
+    resultWatch?.disconnect();
     out.replaceChildren();
     if (!state.term) return;
     $("resultCount").textContent = matches.length
@@ -1138,7 +1269,7 @@
       );
       item.id = "hit-" + v.id;
       item.dataset.code = v.code;
-      item.append(covers(v.b, "covers", true), bookInfo(v));
+      item.append(covers(v.b, "covers", resultWatch), bookInfo(v));
       item.insertAdjacentHTML("beforeend", icons("next"));
       item.onclick = () => {
         search.blur();
@@ -1307,7 +1438,7 @@
       for (const v of books) {
         const card = btn("book", v.b.title);
         card.dataset.code = v.code;
-        card.append(covers(v.b, "covers", true), make("span", "name", v.b.label));
+        card.append(covers(v.b, "covers", shelfWatch), make("span", "name", v.b.label));
         card.onclick = () => openBook(v, card);
         $("shelf").append(card);
         shelfCards.push(card);
@@ -1398,6 +1529,7 @@
     const img = target.cloneNode();
     img.alt = "";
     img.className = "flight";
+    requestOriginal(img, true);
     const box = detail.getBoundingClientRect();
     Object.assign(img.style, {
       left: dest.left - box.left + "px",
@@ -1698,4 +1830,6 @@
   });
   syncGuide();
   update();
+  loadThumbnails("coverLead", "atlasThumbsLead", true);
+  loadThumbnails("coverShelf", "atlasThumbsShelf", false);
 })();

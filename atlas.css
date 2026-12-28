@@ -511,6 +511,15 @@ main {
 #markers {
   z-index: auto;
 }
+.cover-wave {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: var(--x) var(--y);
+}
+img[data-cover]:not([src]) {
+  visibility: hidden;
+}
 .pin {
   z-index: 1;
   position: absolute;
@@ -641,6 +650,7 @@ main {
 
 /* Large, true-proportion photographs on every reading surface. */
 .covers {
+  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -650,12 +660,22 @@ main {
 }
 .covers img {
   width: auto;
-  height: auto;
+  height: 100%;
   max-width: 100%;
   max-height: 100%;
   min-width: 0;
   object-fit: contain;
   filter: drop-shadow(1px 3px 2.5px #432b1529) drop-shadow(0 1px 1px #432b1514);
+}
+/* Reserve the same box for the preview, the decoded original and the flight. */
+@supports (width: 1cqh) {
+  .covers img {
+    height: auto;
+    width: min(100%, calc(100cqh * var(--ratio)));
+  }
+}
+.flight {
+  object-fit: contain;
 }
 .info {
   flex: 1;
