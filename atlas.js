@@ -1194,55 +1194,6 @@
     };
     $("guideList").append(item);
   }
-  // Editorial selections only. No visitor profile or purchase history is required.
-  const paths = [
-    ["第一次挑書，從生活開始", [
-      ["C266", "夫妻總為同一件事爭執，想一起談談。"],
-      ["C002", "朋友正在低谷，我怕說錯話。"],
-      ["C243", "想陪孩子說出第一句禱告。"]]],
-    ["想送一本合適的書", [
-      ["C002", "送給正在陪伴傷心親友的人。"],
-      ["C243", "送給想和孩子一起禱告的家庭。"],
-      ["C136", "送給剛拿到聖經、還不熟悉各卷的朋友。"]]],
-    ["手邊有聖經，想搭配著讀", [
-      ["C136", "先看各卷大意，找出這一卷在講什麼。"],
-      ["C224", "從創世記、出埃及記開始，逐章讀。"],
-      ["C169", "讀到陌生地名時，查一查故事的背景。"]]],
-    ["讀過入門書，下一本讀什麼？", [
-      ["C006", "把分散在各卷的教義整理起來。"],
-      ["C169", "從歷史和地理看經文中的人與事。"],
-      ["C005", "想有次序地讀懂啟示錄的異象。"]]],
-    ["想帶孩子或青少年一起讀", [
-      ["C253", "用故事和孩子聊聊什麼是救恩。"],
-      ["C243", "睡前一起讀，再讓孩子用自己的話禱告。"],
-      ["C221", "陪青少年聊課業、人際和對未來的擔心。"]]],
-  ];
-  const pathsBox = make("div", "paths");
-  pathsBox.append(make("h3", "", "依需要挑一本"));
-  for (const [name, picks] of paths) {
-    const group = make("details", "path");
-    group.append(make("summary", "", name));
-    for (const [code, hint] of picks) {
-      const v = byCode.get(code);
-      if (!v) continue;
-      const link = btn("pick " + v.q.toLowerCase(), v.b.label + "，" + hint);
-      const copy = make("span", "pickCopy");
-      copy.append(make("strong", "", v.b.label), make("span", "", hint));
-      link.append(covers(v.b), copy);
-      link.onclick = () => openBook(v, $("guide"));
-      group.append(link);
-    }
-    group.setAttribute("name", "reading-path");
-    group.ontoggle = () => {
-      if (!group.open) return;
-      for (const other of pathsBox.querySelectorAll("details"))
-        if (other !== group) other.open = false;
-      group.querySelectorAll("img").forEach(refine);
-      group.scrollIntoView({block:"nearest"});
-    };
-    pathsBox.append(group);
-  }
-  $("guideList").append(pathsBox);
   $("guide").onclick = () => {
     const el = $("guideList");
     if (!el.hidden) {
@@ -1470,6 +1421,41 @@
   );
 
   /* The existing full shelf remains available, including combined editions. */
+  const ages = [
+    ["4–7 歲", "親子共讀・故事與禱告", ["C286","C243","C011"]],
+    ["8–12 歲", "自己讀故事・認識信仰", ["C011","C253","C243","C286"]],
+    ["13–18 歲", "青春・人際與自我認識", ["C221","C288","C269","C297","C025"]],
+    ["19–29 歲", "生活選擇・關係與信仰", ["C221","C288","C002","C297","C300","C136","C024"]],
+    ["30–39 歲", "婚姻・教養與生活平衡", ["C266","C182","C277","C002","C300","C136","C288"]],
+    ["40–49 歲", "家庭對話・陪伴與讀經", ["C203","C002","C277","C266","C182","C169","C224","C136"]],
+    ["50–59 歲", "生命故事・關懷與查經", ["C293","C157","C002","C276","C169","C006","C005","C300"]],
+    ["60 歲以上", "見證・盼望與信仰傳承", ["C293","C157","C296","C280","C276","C277","C006","C136"]]
+  ];
+  let age = null;
+  const ageControls = [];
+  for (const host of [$("guideList"), $("library")]) {
+    const row = make("label","ageRow");
+    const select = make("select","ageSelect");
+    select.add(new Option("不限年齡",""));
+    ages.forEach(([range],i)=>select.add(new Option(range,String(i))));
+    ageControls.push(select);
+    row.append(make("span","","建議閱讀年齡"),select);
+    if(host === $("library")) {
+      row.append(make("span","ageHint"));
+      $("shelf").before(row);
+    } else host.append(row);
+    select.onchange = () => {
+      age = ages[select.value] || null;
+      if(host === $("guideList")) {
+        fit();
+        setMode("shelf");
+        ageControls[1].focus({preventScroll:true});
+      } else {
+        state.filter = "";
+        renderShelf();
+      }
+    };
+  }
   const shelfCards = [];
   for (const q of ["", ...order]) {
     const name = q ? zones[q].name : "全部";
@@ -1495,10 +1481,12 @@
     }
     for (const f of all(".filter"))
       f.setAttribute("aria-pressed", String(f.dataset.filter === state.filter));
+    for (const control of ageControls) control.value = age ? String(ages.indexOf(age)) : "";
+    document.querySelector(".ageHint").textContent = age ? age[1] : "";
     let count = 0;
     for (const v of books) {
       const card = shelfCards[v.id];
-      card.hidden = !v.match || (!!state.filter && v.q !== state.filter);
+      card.hidden = (age && !age[2].includes(v.code)) || !v.match || (!!state.filter && v.q !== state.filter);
       if (!card.hidden) {
         if (count < 18)
           animate(
@@ -1517,7 +1505,7 @@
     $("shelfCount").textContent = count + " 本";
     $("empty").hidden = count > 0;
     $("empty").textContent =
-      state.filter && matches.length
+      age ? "這組條件沒有符合的書，請換個分區或選「不限年齡」。" : state.filter && matches.length
         ? "這一區沒有符合的書，選「全部」可查看其他結果。"
         : "找不到這本書，換個關鍵字試試。";
   }
@@ -1537,6 +1525,8 @@
       state.filter = state.term ? "" : state.focus;
       renderShelf();
     } else {
+      age = null;
+      for (const control of ageControls) control.value = "";
       if (!state.term) target(state.filter);
       syncGuide();
       update(true);

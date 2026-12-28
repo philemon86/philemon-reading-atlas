@@ -1792,15 +1792,11 @@ dialog.out::backdrop {
   }
 }
 
-#guideList {width:min(370px,calc(100vw - 2 * var(--side, 16px)))}
-.paths h3 {margin:8px 0 0;padding:14px 0 8px;border-top:1px solid var(--line);font:700 14px/1.5 var(--serif);color:var(--accent);letter-spacing:.09em}
-.path + .path {border-top:1px solid var(--hair)}
-.path summary {cursor:pointer;font-size:15px;font-weight:600;line-height:1.5;padding:12px 0;list-style:none}
-.path summary::-webkit-details-marker {display:none}
-.path summary:after {content:"＋";float:right;color:var(--accent)}
-.path[open] summary:after {content:"−"}
-.pick {display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:9px 5px;border-radius:8px}
-.pick:hover,.pick:focus-visible {background:var(--hair)}
-.pick .covers {width:38px;height:52px;flex:none}
-.pickCopy {display:grid;gap:3px;font-size:14px;line-height:1.5;color:var(--soft)}
-.pickCopy strong {font:700 16px/1.4 var(--serif);color:var(--ink)}
+
+.ageRow {display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);padding:12px 0}
+#guideList .ageRow {border-top:1px solid var(--line);justify-content:space-between}
+#library .ageRow {margin:-18px 0 12px}
+.ageSelect {font:inherit;font-weight:600;color:var(--accent);border:1px solid var(--line);border-radius:9px;background:var(--card);padding:9px 12px;cursor:pointer}
+.ageHint {color:var(--accent);font-weight:600}
+.ageHint:empty {display:none}
+@media(max-width:600px){.ageHint{width:100%}.ageRow{gap:8px}.ageSelect{font-size:16px}}
