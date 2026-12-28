@@ -1194,6 +1194,55 @@
     };
     $("guideList").append(item);
   }
+  // Editorial selections only. No visitor profile or purchase history is required.
+  const paths = [
+    ["第一次挑書，從生活開始", [
+      ["C266", "夫妻總為同一件事爭執，想一起談談。"],
+      ["C002", "朋友正在低谷，我怕說錯話。"],
+      ["C243", "想陪孩子說出第一句禱告。"]]],
+    ["想送一本合適的書", [
+      ["C002", "送給正在陪伴傷心親友的人。"],
+      ["C243", "送給想和孩子一起禱告的家庭。"],
+      ["C136", "送給剛拿到聖經、還不熟悉各卷的朋友。"]]],
+    ["手邊有聖經，想搭配著讀", [
+      ["C136", "先看各卷大意，找出這一卷在講什麼。"],
+      ["C224", "從創世記、出埃及記開始，逐章讀。"],
+      ["C169", "讀到陌生地名時，查一查故事的背景。"]]],
+    ["讀過入門書，下一本讀什麼？", [
+      ["C006", "把分散在各卷的教義整理起來。"],
+      ["C169", "從歷史和地理看經文中的人與事。"],
+      ["C005", "想有次序地讀懂啟示錄的異象。"]]],
+    ["想帶孩子或青少年一起讀", [
+      ["C253", "用故事和孩子聊聊什麼是救恩。"],
+      ["C243", "睡前一起讀，再讓孩子用自己的話禱告。"],
+      ["C221", "陪青少年聊課業、人際和對未來的擔心。"]]],
+  ];
+  const pathsBox = make("div", "paths");
+  pathsBox.append(make("h3", "", "依需要挑一本"));
+  for (const [name, picks] of paths) {
+    const group = make("details", "path");
+    group.append(make("summary", "", name));
+    for (const [code, hint] of picks) {
+      const v = byCode.get(code);
+      if (!v) continue;
+      const link = btn("pick " + v.q.toLowerCase(), v.b.label + "，" + hint);
+      const copy = make("span", "pickCopy");
+      copy.append(make("strong", "", v.b.label), make("span", "", hint));
+      link.append(covers(v.b), copy);
+      link.onclick = () => openBook(v, $("guide"));
+      group.append(link);
+    }
+    group.setAttribute("name", "reading-path");
+    group.ontoggle = () => {
+      if (!group.open) return;
+      for (const other of pathsBox.querySelectorAll("details"))
+        if (other !== group) other.open = false;
+      group.querySelectorAll("img").forEach(refine);
+      group.scrollIntoView({block:"nearest"});
+    };
+    pathsBox.append(group);
+  }
+  $("guideList").append(pathsBox);
   $("guide").onclick = () => {
     const el = $("guideList");
     if (!el.hidden) {
