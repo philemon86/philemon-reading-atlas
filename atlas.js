@@ -78,7 +78,8 @@
     readyOriginals = new Set(),
     fallback = new Set();
   const waves = [];
-  const coverURL = (code) => "covers/" + code + ".webp";
+  const coverRoot = document.documentElement.dataset.covers || "covers/";
+  const coverURL = (code) => coverRoot + code + ".webp";
   const dpr = () => Math.min(devicePixelRatio || 1, 3);
   function showPreview(img) {
     const code = img.dataset.cover;
@@ -1618,6 +1619,36 @@
       };
     else img.remove();
   }
+  const purchaseTemplate = $("product").cloneNode(true);
+  const volumeNames = {C268:"青心吐義 1", C278:"青心吐義 2", C223:"迦密甘霖 2", C235:"迦密甘霖 3", C236:"迦密甘霖 4"};
+  function renderPurchase(book) {
+    const group = $("buy");
+    const links = book.codes.map((code, index) => {
+      const link = purchaseTemplate.cloneNode(true);
+      if (index) link.removeAttribute("id");
+      link.dataset.sku = code;
+      link.href = book.product_url || "https://www.pbooks.com.tw/products/" + code.toLowerCase();
+      if (code === "C102" || code === "C200") {
+        const subject = "詢購 " + code + "《" + book.title + "》";
+        link.href = "mailto:philemon@tjc.org.tw?subject=" + encodeURIComponent(subject);
+        link.firstChild.textContent = "向書房詢購（電子郵件）";
+        link.setAttribute("aria-label", subject + "（開啟電子郵件）");
+        return link;
+      }
+      if (code === "C021") {
+        link.firstChild.textContent = "查看商品與庫存";
+        link.setAttribute("aria-label", "查看《" + book.title + "》商品與庫存（另開分頁）");
+        return link;
+      }
+      const volume = volumeNames[code];
+      if (volume) link.firstChild.textContent = "購買第 " + volume.split(" ")[1] + " 冊";
+      link.setAttribute("aria-label", "前往購買《" + (volume || book.title) + "》（另開分頁）");
+      return link;
+    });
+    group.replaceChildren(...links);
+    group.hidden = false;
+  }
+
   function drawBook(v, source = null, reverse = false, deferCover = false) {
     const b = v.b;
     state.selected = v;
@@ -1678,9 +1709,7 @@
         115 + i * 38,
       );
     }
-    $("buy").hidden = !b.product_url;
-    if (b.product_url) $("product").href = b.product_url;
-    else $("product").removeAttribute("href");
+    renderPurchase(b);
     scroll.scrollTop = 0;
     if (source) projectedFlight(source, hero.querySelector("img"));
     else if (!deferCover)

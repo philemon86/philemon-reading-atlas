@@ -1,6 +1,6 @@
 # 腓利門信仰閱讀地圖
 
-[開啟閱讀地圖](https://philemon86.github.io/philemon-reading-atlas/)
+[開啟閱讀地圖](https://www.philemon.com.tw/books/)
 
 169 筆書目、172 張原書封。兩組合輯在地圖各佔一個位置，在書架和詳情可以看到每一冊。
 
@@ -39,3 +39,5 @@ node scripts/map-thumbnails.cjs
 ```
 
 程式會檢查來源尺寸與透明通道、更新縮圖版本，並從原始碼更新 `index.html` 內的 `atlas-style`、站徽及外部的 `atlas-ui.js`。提交時請連同產生的檔案一併提交。
+
+書籍詳情按書碼連到商城，合輯可分冊選購。C102、C200 商品頁下架時使用客服信箱詢購，恢復後請更新 atlas.js。電子報專案的 books/ 包含首頁及三個執行檔，原圖來自閱讀地圖的 covers/。

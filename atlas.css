@@ -1069,7 +1069,7 @@ dialog.out::backdrop {
   margin-top: 8px;
 }
 #help a svg,
-#product svg {
+#buy a svg {
   transform: rotate(-45deg);
   width: 17px;
   height: 17px;
@@ -1253,11 +1253,15 @@ dialog.out::backdrop {
   overflow-wrap: anywhere;
 }
 #buy {
+  display: flex;
+  gap: 7px;
   flex: none;
   padding: 14px var(--inset) 20px;
   border-top: 1px solid var(--hair);
 }
-#product {
+#buy a {
+  flex: 1;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1269,7 +1273,7 @@ dialog.out::backdrop {
   font-size: 14px;
   border-radius: 3px;
 }
-#product:hover {
+#buy a:hover {
   filter: brightness(1.12);
 }
 
@@ -1729,7 +1733,7 @@ dialog.out::backdrop {
   #buy {
     padding-block: 6px;
   }
-  #product {
+  #buy a {
     min-height: 40px;
   }
   #resultPane {
@@ -1811,3 +1815,6 @@ dialog.out::backdrop {
   .agePicks .name {align-self:end}
   .agePicks .ageQuestion {align-self:start}
 }
+
+#buy a:not(:only-child) { gap: 3px; letter-spacing: 0; font-size: 13px; }
+@media (max-width: 400px) { #buy a:not(:only-child) svg { display: none; } }
